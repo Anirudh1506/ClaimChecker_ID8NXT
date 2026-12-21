@@ -1,0 +1,106 @@
+[
+  {
+    "id": "supported",
+    "reference": "The return window is 30 days. Refund processing takes 5 business days.",
+    "answer": "The return window is 30 days. Refund processing takes 5 business days.",
+    "expected": [
+      {
+        "claim": "The return window is 30 days.",
+        "verdict": "supported",
+        "evidence": "The return window is 30 days."
+      },
+      {
+        "claim": "Refund processing takes 5 business days.",
+        "verdict": "supported",
+        "evidence": "Refund processing takes 5 business days."
+      }
+    ]
+  },
+  {
+    "id": "unsupported",
+    "reference": "Refund processing takes 5 business days.",
+    "answer": "Return shipping is free.",
+    "expected": [
+      {
+        "claim": "Return shipping is free.",
+        "verdict": "unsupported",
+        "evidence": null
+      }
+    ]
+  },
+  {
+    "id": "mixed",
+    "reference": "The return window is 30 days. Refund processing takes 5 business days.",
+    "answer": "The return window is 30 days. Refund processing takes 2 business days. Return shipping is free.",
+    "expected": [
+      {
+        "claim": "The return window is 30 days.",
+        "verdict": "supported",
+        "evidence": "The return window is 30 days."
+      },
+      {
+        "claim": "Refund processing takes 2 business days.",
+        "verdict": "contradicted",
+        "evidence": "Refund processing takes 5 business days."
+      },
+      {
+        "claim": "Return shipping is free.",
+        "verdict": "unsupported",
+        "evidence": null
+      }
+    ]
+  },
+  {
+    "id": "negation",
+    "reference": "Gift cards are not refundable.",
+    "answer": "Gift cards are refundable.",
+    "expected": [
+      {
+        "claim": "Gift cards are refundable.",
+        "verdict": "contradicted",
+        "evidence": "Gift cards are not refundable."
+      }
+    ]
+  },
+  {
+    "id": "off-topic",
+    "reference": "The return window is 30 days.",
+    "answer": "The store opens at noon.",
+    "expected": [
+      {
+        "claim": "The store opens at noon.",
+        "verdict": "unsupported",
+        "evidence": null
+      }
+    ]
+  },
+  {
+    "id": "missing-condition",
+    "reference": "Unused items are eligible for a refund.",
+    "answer": "All items are eligible for a refund.",
+    "expected": [
+      {
+        "claim": "All items are eligible for a refund.",
+        "verdict": "unsupported",
+        "evidence": "Unused items are eligible for a refund."
+      }
+    ]
+  },
+  {
+    "id": "compound",
+    "reference": "The return window is 30 days. Refund processing takes 5 business days.",
+    "answer": "The return window is 30 days and refund processing takes 5 business days.",
+    "expected": [
+      {
+        "claim": "The return window is 30 days",
+        "verdict": "supported",
+        "evidence": "The return window is 30 days."
+      },
+      {
+        "claim": "refund processing takes 5 business days.",
+        "verdict": "supported",
+        "evidence": "Refund processing takes 5 business days."
+      }
+    ]
+  }
+]

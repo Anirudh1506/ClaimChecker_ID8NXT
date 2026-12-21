@@ -116,3 +116,33 @@ For each new design choice, implementation rule or bug fix, append a short entry
 | Remaining limitation | What still fails or would prompt a different approach |
 
 Keep the README short. This file holds the reasoning and history so a reviewer can trace a change without reading the development chat.
+
+## CLI v1 design
+
+The first milestone is a local command that runs from the repository root. The proposed acceptance cases live in [examples.json](examples.json). They define expectations before implementation. They have not been run against a checker.
+
+| Invocation | Expected behavior |
+|---|---|
+| `python3 cli.py --demo` | Run all bundled examples and print case names followed by numbered claims, verdicts, evidence and reasons. |
+| `python3 cli.py --reference policy.txt --answer reply.txt` | Read two UTF-8 files and show the same report for one reply. |
+| Add `--json` to either mode | Write only a JSON array of reports to stdout. Each report has a string `id` and a `results` array using the public contract above. Use `input` as the file-mode ID. |
+| `python3 cli.py --help` | Show usage and examples without checking any text. |
+
+Require exactly one mode. Resolve user paths from the current working directory and the demo fixture relative to cli.py. Exit 0 for a completed evaluation or help, 2 for invalid arguments and 1 for unreadable, invalid UTF-8 or blank input. Send errors to stderr with the affected input and a corrective hint. No partial JSON on failure.
+
+### Acceptance criteria
+
+- For each fixture, compare the ordered list of original claims, verdicts and evidence with `expected`. Require a nonempty reason but allow wording changes. Null means no relevant evidence was found.
+- Re-run the mixed reply with a changed policy value. The verdict must follow the supplied policy. Never pass expected results to the evaluator.
+- Match explicit fixed durations only when the property, units and conditions agree. A changed deadline or a missing qualifier alone is insufficient to prove the opposite. Return unsupported when uncertain.
+- Check file and demo modes with and without JSON. Parse stdout and check exit codes and stderr separately. Test one missing path, a blank answer and conflicting modes.
+
+### Additional decisions
+
+| ID | Choice and reason | Alternative and trade-off | How to verify |
+|---|---|---|---|
+| D09 | Use one report array for both CLI modes so a consumer needs one parser. Keep the Python function returning individual results. | A single object for file mode saves one wrapper but changes the format between modes. | Parse both modes with the same test helper. |
+| D10 | Separate command errors from claim verdicts so automation can distinguish a failed run from a policy mismatch. | A failure code for unsupported claims would suit a build gate but complicates demos. | Test unsupported input and missing files separately. |
+| D11 | Keep the public link independent of the CLI. The [GitHub repository](https://github.com/Anirudh1506/ClaimChecker_ID8NXT) is the submission candidate once anonymous access is confirmed. | A hosted demo adds deployment work. If the form requires a runnable URL, add a small web interface calling the same Python function after CLI verification. | Open the repository signed out and check the exact form wording before submitting. |
+
+D09–D11 are proposed. No deployment or repository visibility change is part of this design step.
