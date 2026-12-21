@@ -213,3 +213,11 @@ Run `python3 web.py` in the repository root and open http://127.0.0.1:8765. Stop
 ## First visit
 
 D37. A three-step native dialog introduces inputs, verdicts and batch mode. Store only the value `seen` under `claimcheck.tour.v1` in localStorage when the tour first opens. This keeps reloads, Skip and Escape from reopening it. Quick tour replays without changing inputs. The flag is per browser origin. Clearing site data or blocking storage can make the tour appear again.
+
+## Public demo
+
+[Open ClaimCheck](https://claimcheck-id8nxt.faithfulibis32.chatgpt.site/)
+
+D38. The public Sites deployment uses Pyodide 314.0.8 from jsDelivr to run the same checker.py and cli.text_reports in the browser. The first load downloads Python. Inputs stay in the browser during evaluation. The static build includes the seven demonstration inputs without expected labels. Local web.py remains available without external packages.
+
+D39. Run `python3 build_demo.py .` from the repository root to generate dist/index.html for static hosting. The deployed copy is a snapshot. Rebuild and republish after changes. Verified the public opening tour and mixed case with one verdict of each type.
