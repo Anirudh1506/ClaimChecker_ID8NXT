@@ -221,3 +221,7 @@ D37. A three-step native dialog introduces inputs, verdicts and batch mode. Stor
 D38. The public Sites deployment uses Pyodide 314.0.8 from jsDelivr to run the same checker.py and cli.text_reports in the browser. The first load downloads Python. Inputs stay in the browser during evaluation. The static build includes the seven demonstration inputs without expected labels. Local web.py remains available without external packages.
 
 D39. Run `python3 build_demo.py .` from the repository root to generate dist/index.html for static hosting. The deployed copy is a snapshot. Rebuild and republish after changes. Verified the public opening tour and mixed case with one verdict of each type.
+
+## D40 · Preserve first held-out results
+
+The first challenge run used the frozen evaluate.evaluate function directly. Keep evaluate.py scoped to development by default. The saved predictions, two classification failures and follow-up tests are described in [the evaluation report](EVALUATION.md). Changes motivated by H01 or H05 turn those cases into regression checks. Keep the original scores separate.
