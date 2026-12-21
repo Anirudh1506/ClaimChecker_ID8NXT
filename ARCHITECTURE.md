@@ -1,6 +1,6 @@
 # ClaimCheck design and decision log
 
-**Status** Engine implemented. Eight development test methods pass. CLI pending.
+**Status** Engine and CLI implemented. See the CLI checkpoint for test results.
 
 ## Reviewer guide
 
@@ -145,7 +145,7 @@ Require exactly one mode. Resolve user paths from the current working directory 
 | D10 | Separate command errors from claim verdicts so automation can distinguish a failed run from a policy mismatch. | A failure code for unsupported claims would suit a build gate but complicates demos. | Test unsupported input and missing files separately. |
 | D11 | Keep the public link independent of the CLI. The [GitHub repository](https://github.com/Anirudh1506/ClaimChecker_ID8NXT) is the submission candidate once anonymous access is confirmed. | A hosted demo adds deployment work. If the form requires a runnable URL, add a small web interface calling the same Python function after CLI verification. | Open the repository signed out and check the exact form wording before submitting. |
 
-D09–D11 are proposed. No deployment or repository visibility change is part of this design step.
+D09 and D10 are implemented. D11 remains a separate submission decision. No deployment or repository visibility change is part of this design step.
 
 ## Test-first checkpoint
 
@@ -164,4 +164,30 @@ Initial run on Python 3.9.6 before implementation
 
 ## Engine checkpoint
 
-The Python function is implemented. See the [engine log](ENGINE.md#implementation-log--checkerpy-v1) for D21–D24, failed checks and limitations. The engine uses extract_claims for both inputs. Candidate selection is inside assess_claim and opposite checks explicit incompatibility. The CLI remains pending.
+The Python function is implemented. See the [engine log](ENGINE.md#implementation-log--checkerpy-v1) for D21–D24, failed checks and limitations. The engine uses extract_claims for both inputs. Candidate selection is inside assess_claim and opposite checks explicit incompatibility. At this checkpoint the CLI was pending.
+
+## CLI checkpoint
+
+Run `python3 cli.py --demo` from the repository root. For custom files use `python3 cli.py --reference policy.txt --answer reply.txt`. Add `--json` for structured output or run `python3 cli.py --help` for examples.
+
+| Decision | Why | Verification in tests/test_checker.py |
+|---|---|---|
+| D25 · Adopted | Validate the mode before opening files. This keeps a missing argument (exit 2) distinct from an unreadable file (exit 1). An unsupported verdict is a successful evaluation (exit 0). | test_help_and_incomplete_modes, test_errors, test_modes |
+| D26 · Adopted | Resolve examples beside cli.py and user paths from the caller’s directory. Accept UTF-8 with or without a byte order mark so the first word compares correctly. | test_modes runs outside the repository. test_utf8_and_evidence checks the original currency symbol. |
+| D27 · Adopted | Build all reports before printing. This uses memory proportional to the batch but prevents partial JSON for invalid input. Both renderers consume the same engine results. Demo cases require only id, reference and answer. | test_demo_ignores_labels_and_rejects_partial_data uses a temporary copy and a malformed second case. |
+
+Before implementation, ten tests passed and CLI setup stopped with FileNotFoundError because cli.py was missing. The first implementation passed the existing CLI tests. Three additional methods passed in staging. Run `python3 -B -m unittest discover -s tests -v` for the full suite. CLI and fixture checks do not contribute to evaluation scores.
+
+Full repository run after installation passed all 15 methods (8 engine, 5 CLI, 2 fixture integrity). No challenge predictions were generated.
+
+## Development evaluation checkpoint
+
+D17 is now implemented. See [results](EVALUATION.md) and the [frozen protocol](evaluation/PROTOCOL.md).
+
+| Decision | Reason | Check |
+|---|---|---|
+| D28 · Adopted | Pin the runner to examples.json. Keep the control independent of checker.py normalization to prevent later engine changes from changing the baseline. | test_baseline checks sentence boundaries and first-match evidence. |
+| D29 · Adopted | Score the same pre-segmented claims first, then evaluate whole replies separately. Count a merged reply as an extraction failure. Stop on malformed isolated predictions. | test_false_approval_and_bad_split and test_invalid_prediction_stops_run |
+| D30 · Adopted | Derive rates from the confusion matrix, display undefined rates as N/A and retain predictions in JSON for review. | test_zero_denominator and manual comparison with the JSON output |
+
+The first test run stopped with ModuleNotFoundError before evaluate.py existed. All four evaluator tests passed after implementation. The first development comparison completed without scoring errors. The baseline missed two verdicts and three evidence selections. No challenge cases were loaded by the runner.

@@ -126,3 +126,39 @@ class CliTests(unittest.TestCase):
         self.assertEqual(result.returncode, code)
         self.assertTrue(result.stderr.strip())
         self.assertEqual(result.stdout, '')
+
+    def test_help_and_incomplete_modes(self):
+        help_text = self.run_cli('--help')
+        self.assertEqual(help_text.returncode, 0)
+        self.assertIn('python3 cli.py --demo', help_text.stdout)
+        for args in ([], self.files[:2], self.files[2:], ['--demo', *self.files[:2]]):
+            with self.subTest(args=args):
+                self.assert_error(args, 2)
+
+    def test_utf8_and_evidence(self):
+        claim = 'Delivery costs ₹50.'
+        (self.cwd / 'policy.txt').write_text(claim, encoding='utf-8-sig')
+        (self.cwd / 'reply.txt').write_text(claim, encoding='utf-8')
+        result = self.run_cli(*self.files)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('[SUPPORTED]', result.stdout)
+        self.assertIn('Evidence: ' + claim, result.stdout)
+        self.assertIn('Reason:', result.stdout)
+
+    def test_demo_ignores_labels_and_rejects_partial_data(self):
+        # Work on a temporary copy so the frozen fixture stays unchanged.
+        import shutil
+        for name in ('cli.py', 'checker.py'):
+            shutil.copy(ROOT / name, self.cwd)
+        fixture = self.cwd / 'examples.json'
+        case = dict(id='sample', reference='Returns are free.', answer='Returns are free.')
+        for cases, code in [([case], 0), ([case, {}], 1)]:
+            fixture.write_text(json.dumps(cases))
+            result = subprocess.run([sys.executable, 'cli.py', '--demo', '--json'],
+                                    cwd=self.cwd, capture_output=True, text=True, timeout=10)
+            self.assertEqual(result.returncode, code, result.stderr)
+            if code:
+                self.assertEqual(result.stdout, '')
+                self.assertIn('case 2', result.stderr)
+            else:
+                self.assertEqual(json.loads(result.stdout)[0]['results'][0]['verdict'], 'supported')
