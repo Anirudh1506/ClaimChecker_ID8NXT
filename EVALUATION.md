@@ -10,7 +10,7 @@ How often does the checker approve a claim the policy does not justify, and how 
 
 The [development examples](examples.json) contain 7 replies and 11 claim occurrences. Five are supported, four unsupported and two contradicted. Some claims recur. Always predicting supported would score 5/11 on these labels while approving all 6 unjustified claims.
 
-Before tuning, prepare six new single-claim challenge cases, two per verdict, with different wording and topics. Include a paraphrase, a changed condition and a distracting number. Label claims and acceptable evidence manually. Freeze the cases and keep them separate from development. Run once after freezing the rules. If any cases influence revisions, disclose that and stop calling them unseen.
+The [frozen protocol](evaluation/PROTOCOL.md) defines v1. Six additional single-claim replies are reserved for the first challenge run, balanced across the three labels. The same assistant designed the rules and authored these cases, so this is a small exploratory evaluation without independent blinding.
 
 Record the Git revision, Python version, commands and fixture versions. Compare with a baseline that marks a claim supported only on normalized full-sentence equality and otherwise returns unsupported. Use identical pre-segmented claims for both classifiers. Then run the full engine on raw replies.
 

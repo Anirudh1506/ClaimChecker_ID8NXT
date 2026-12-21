@@ -1,0 +1,74 @@
+[
+  {
+    "id": "H01",
+    "reference": "A bicycle rental includes a helmet.",
+    "answer": "A helmet is included with a bicycle rental.",
+    "expected": [
+      {
+        "claim": "A helmet is included with a bicycle rental.",
+        "verdict": "supported",
+        "evidence": "A bicycle rental includes a helmet."
+      }
+    ]
+  },
+  {
+    "id": "H02",
+    "reference": "The museum opens at noon.",
+    "answer": "The museum opens at noon.",
+    "expected": [
+      {
+        "claim": "The museum opens at noon.",
+        "verdict": "supported",
+        "evidence": "The museum opens at noon."
+      }
+    ]
+  },
+  {
+    "id": "H03",
+    "reference": "Members receive a discount on weekdays.",
+    "answer": "Members receive a discount every day.",
+    "expected": [
+      {
+        "claim": "Members receive a discount every day.",
+        "verdict": "unsupported",
+        "evidence": "Members receive a discount on weekdays."
+      }
+    ]
+  },
+  {
+    "id": "H04",
+    "reference": "The theatre has wheelchair access.",
+    "answer": "Parking is free.",
+    "expected": [
+      {
+        "claim": "Parking is free.",
+        "verdict": "unsupported",
+        "evidence": null
+      }
+    ]
+  },
+  {
+    "id": "H05",
+    "reference": "A towel costs 3 euros. Locker hire costs 8 euros.",
+    "answer": "Locker hire costs 3 euros.",
+    "expected": [
+      {
+        "claim": "Locker hire costs 3 euros.",
+        "verdict": "contradicted",
+        "evidence": "Locker hire costs 8 euros."
+      }
+    ]
+  },
+  {
+    "id": "H06",
+    "reference": "Pets are not permitted in the gallery.",
+    "answer": "Pets are permitted in the gallery.",
+    "expected": [
+      {
+        "claim": "Pets are permitted in the gallery.",
+        "verdict": "contradicted",
+        "evidence": "Pets are not permitted in the gallery."
+      }
+    ]
+  }
+]

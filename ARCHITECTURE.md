@@ -146,3 +146,18 @@ Require exactly one mode. Resolve user paths from the current working directory 
 | D11 | Keep the public link independent of the CLI. The [GitHub repository](https://github.com/Anirudh1506/ClaimChecker_ID8NXT) is the submission candidate once anonymous access is confirmed. | A hosted demo adds deployment work. If the form requires a runnable URL, add a small web interface calling the same Python function after CLI verification. | Open the repository signed out and check the exact form wording before submitting. |
 
 D09–D11 are proposed. No deployment or repository visibility change is part of this design step.
+
+## Test-first checkpoint
+
+See the [engine design](ENGINE.md), [frozen scoring protocol](evaluation/PROTOCOL.md) and [report](EVALUATION.md).
+
+| ID | Adopted decision | Reason and limitation | Verification |
+|---|---|---|---|
+| D18 | Freeze labels and scoring rules with SHA-256 checksums. | Prevent accidental edits after observing results. Intentional revisions need a new version. | Run the fixture tests below. |
+| D19 | Keep six balanced challenge cases outside the demo and engine tests. | Avoid tuning through repeated test feedback. The author knows the cases, so this is a limited holdout. | Only fixture validation reads challenge data during development. |
+| D20 | Separate isolated claims, full replies and CLI contracts. | Locate failures without mixing interface problems into classifier scores. Extra regression cases do not change metric denominators. | See tests/test_checker.py. |
+
+Initial run on Python 3.9.6 before implementation
+
+- `python3 -B -m unittest discover -s tests -p 'test_fixtures.py' -v` checks hashes, counts, spans and evidence. Both tests passed.
+- `python3 -B -m unittest discover -s tests -v` also loads five checker tests and two CLI tests. Both application classes stopped at setup because checker.py and cli.py do not exist yet. No predictions were scored.
