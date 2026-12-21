@@ -53,6 +53,25 @@ class CheckerTests(unittest.TestCase):
                 row, = self.check(policy, claim)
                 self.assertEqual(row['verdict'], 'unsupported')
 
+    def test_conflicting_durations_in_either_order(self):
+        statements = ["Refunds take 3 days.", "Refunds take 4 days."]
+        for order in (statements, statements[::-1]):
+            row, = self.check(" ".join(order), "Refunds take 2 days.")
+            self.assertEqual(row["verdict"], "unsupported")
+
+    def test_unrelated_evidence(self):
+        row, = self.check("The delivery window is 2 days.", "Delivery tracking is free.")
+        self.assertEqual(row["verdict"], "unsupported")
+        self.assertIsNone(row["evidence"])
+
+    def test_preserve_conditions_and_units(self):
+        policy = "Products must be unused and sealed."
+        row, = self.check(policy, policy.upper())
+        self.assertEqual(row["evidence"], policy)
+        self.assertEqual(row["verdict"], "supported")
+        row, = self.check("Refunds take 2 weeks.", "Refunds take 3 days.")
+        self.assertEqual(row["verdict"], "unsupported")
+
     def test_blank_input(self):
         for args in [(' ', 'Claim.'), ('Policy.', '\n')]:
             with self.assertRaises(ValueError):

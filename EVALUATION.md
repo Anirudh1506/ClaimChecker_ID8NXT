@@ -1,6 +1,6 @@
 # ClaimCheck evaluation report
 
-**Pre-run draft.** The fixture counts below describe expected labels. No engine results are available yet.
+**Development checkpoint.** Baseline and challenge results remain pending.
 
 ## Question
 
@@ -45,3 +45,19 @@ Fill with counts for pre-segmented claims. Rows are expected labels and columns 
 Development target — zero false approvals out of six, all five supported occurrences recognized and seven complete replies passing. These are acceptance targets. The challenge set is descriptive. Neither sample establishes production reliability.
 
 For each failure, record the original text, expected and observed verdicts, evidence, first failing stage and proposed fix. Preserve the first run when reporting a rerun. Explain one real error in detail and choose the next improvement based on the observed failures.
+
+## Development checkpoint | checker.py v1
+
+Eight engine test methods passed. The isolated-claim assertions verified every expected verdict and excerpt. The full-reply assertions also checked ordered spans and nonblank reasons. Regression tests are excluded from the score denominators.
+
+| Measure | Development result |
+|---|---|
+| False approvals | 0/6 (0.0%) |
+| Support precision | 5/5 (100.0%) |
+| Support recall | 5/5 (100.0%) |
+| Verdict accuracy | 11/11 (100.0%) |
+| Evidence agreement | 11/11 (100.0%) |
+| Extraction exact match | 7/7 (100.0%) |
+| Full reply pass | 7/7 (100.0%) |
+
+All five supported occurrences match policy wording after normalization. This set cannot establish paraphrase recall. The evidence filter was adjusted using these cases. See [implementation log](ENGINE.md) for failures and fixes. The comparison table and challenge evaluation remain open.

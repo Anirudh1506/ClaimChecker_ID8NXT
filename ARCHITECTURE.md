@@ -1,6 +1,6 @@
 # ClaimCheck design and decision log
 
-**Status** Proposed before implementation. No code or test results yet.
+**Status** Engine implemented. Eight development test methods pass. CLI pending.
 
 ## Reviewer guide
 
@@ -119,7 +119,7 @@ Keep the README short. This file holds the reasoning and history so a reviewer c
 
 ## CLI v1 design
 
-The first milestone is a local command that runs from the repository root. The proposed acceptance cases live in [examples.json](examples.json). They define expectations before implementation. They have not been run against a checker.
+The first milestone is a local command that runs from the repository root. The proposed acceptance cases live in [examples.json](examples.json). They define expectations before implementation. All seven now pass the engine tests.
 
 | Invocation | Expected behavior |
 |---|---|
@@ -161,3 +161,7 @@ Initial run on Python 3.9.6 before implementation
 
 - `python3 -B -m unittest discover -s tests -p 'test_fixtures.py' -v` checks hashes, counts, spans and evidence. Both tests passed.
 - `python3 -B -m unittest discover -s tests -v` also loads five checker tests and two CLI tests. Both application classes stopped at setup because checker.py and cli.py do not exist yet. No predictions were scored.
+
+## Engine checkpoint
+
+The Python function is implemented. See the [engine log](ENGINE.md#implementation-log--checkerpy-v1) for D21–D24, failed checks and limitations. The engine uses extract_claims for both inputs. Candidate selection is inside assess_claim and opposite checks explicit incompatibility. The CLI remains pending.

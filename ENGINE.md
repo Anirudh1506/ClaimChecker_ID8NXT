@@ -1,6 +1,6 @@
 # How ClaimCheck will evaluate a reply
 
-Proposed design before implementation. See [architecture](ARCHITECTURE.md) for the CLI contract and [evaluation report](EVALUATION.md) for the scoring plan.
+Engine v1 implemented. See the implementation log below. See [architecture](ARCHITECTURE.md) for the CLI contract and [evaluation report](EVALUATION.md) for the scoring plan.
 
 ## Follow one claim
 
@@ -17,7 +17,7 @@ Change the refund sentence to 2 business days and only the first verdict should 
 
 ## Decision record
 
-All entries are proposed. Tests below are planned checks.
+Original design decisions. The implementation log records verification status.
 
 | ID | Choice and reason | Cost or alternative | Check |
 |---|---|---|---|
@@ -51,3 +51,17 @@ Use document order only to break ties between equally valid excerpts. No numeric
 | Returns are free. Returns are not free. | Returns are free. | Unsupported. Resolve the conflict before accepting an exact match. |
 
 These examples are development material. Keep them out of the unseen challenge set.
+
+## Implementation log | checker.py v1
+
+Run from the repository root with `python3 -B -m unittest discover -s tests -p test_checker.py -k CheckerTests -v`. This selects engine tests only. The challenge set is excluded.
+
+| Stage | Observation | Change and verification |
+|---|---|---|
+| Before code | Setup failed with ModuleNotFoundError. | Added the public function with input validation and normalized sentence equality. |
+| Exact matching | Eight subtest failures across five methods. The first exact match hid an opposing statement. Compound extraction, contradiction and partial evidence also failed. | D21. Split simple independent clauses and collect all comparable statements before deciding. Preserve restricted clauses. Check negation by removing one explicit “not” after an auxiliary and requiring equality. Compare fixed durations only with identical surrounding wording and units. |
+| First comparison pass | Two failures for the same shipping claim, once alone and once in a reply. The verdict was correct but “return” retrieved a return window. | D22. Require two shared non-generic words for multi-keyword claims, or the single keyword for a one-keyword claim. Exact matches bypass the filter. This development heuristic may discard useful evidence for short paraphrases. See test_unrelated_evidence. |
+| Additional probe | A policy said both 3 and 4 days. The engine contradicted a claim of 2 days using the first excerpt. | D23. Abstain when distinct opposing excerpts compete, or support and opposition coexist. Test both orders in test_conflicting_durations_in_either_order. |
+| Final development run | Eight engine test methods passed. | D24. Keep three new regression methods outside the frozen score denominators. They cover conflicting durations, unrelated evidence, joined conditions and units. |
+
+D12–D16 are implemented as narrow heuristics. D17 still needs the formal baseline comparison. No synonym inference, unit conversion or general logical entailment is implemented. Scope markers block some valid comparisons. Evidence ranking can miss paraphrases and the engine cannot reliably resolve conflicting meanings expressed in different words.
