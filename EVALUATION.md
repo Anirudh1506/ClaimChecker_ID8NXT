@@ -115,3 +115,35 @@ The [frozen protocol](evaluation/PROTOCOL.md) defines the denominators. Both cla
 These cases guided development. Some claims repeat, and all supported occurrences match normalized policy wording. An 18.2 percentage point accuracy difference here represents just two claims. This comparison cannot show how reliably either method handles paraphrases or unfamiliar policies.
 
 See the [engine log](ENGINE.md) for development failures and fixes. The next improvement to investigate is a specific explanation for missing conditions, verified against separate examples before adoption.
+
+## V2 regression review
+
+The first held-out results above remain V1 results. V2 was designed after inspecting those cases. These are regression measurements on the same labels. No fresh estimate of generalization was made.
+
+| Measure | Exact match | V1 first run | V2 regression |
+|---|---:|---:|---:|
+| False approvals | 0/4 (0.0%) | 0/4 (0.0%) | 0/4 (0.0%) |
+| Support precision | 1/1 (100.0%) | 1/1 (100.0%) | 1/1 (100.0%) |
+| Support recall | 1/2 (50.0%) | 1/2 (50.0%) | 1/2 (50.0%) |
+| Verdict accuracy | 3/6 (50.0%) | 4/6 (66.7%) | 5/6 (83.3%) |
+| Evidence agreement | 2/6 (33.3%) | 6/6 (100.0%) | 6/6 (100.0%) |
+| Extraction | N/A | 6/6 (100.0%) | 6/6 (100.0%) |
+| Full replies | N/A | 4/6 (66.7%) | 5/6 (83.3%) |
+
+H05 was the only changed verdict. The checker now cites locker hire at 8 euros and contradicts the claim of 3 euros. H03 now identifies the missing weekend coverage. H01 remains unsupported despite correct evidence. Support recall did not improve.
+
+| V2 expected / predicted | Supported | Unsupported | Contradicted |
+|---|---:|---:|---:|
+| Supported | 1 | 1 | 0 |
+| Unsupported | 0 | 2 | 0 |
+| Contradicted | 0 | 0 | 2 |
+
+Development scores remained unchanged across all seven measures, including 11/11 verdicts and 7/7 full replies. [Development predictions](evaluation/v2-development.json) · [Former holdout regression](evaluation/v2-heldout-regression.json)
+
+Reproduce without overwriting any saved results from the repository root.
+
+```sh
+python3 -B -m unittest discover -s tests
+python3 -B evaluate.py
+python3 -B -c 'import json,evaluate; r=evaluate.evaluate(json.load(open("evaluation/heldout.json"))); print(r["engine"])'
+```

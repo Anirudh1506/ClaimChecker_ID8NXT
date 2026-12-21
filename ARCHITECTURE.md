@@ -225,3 +225,7 @@ D39. Run `python3 build_demo.py .` from the repository root to generate dist/ind
 ## D40 · Preserve first held-out results
 
 The first challenge run used the frozen evaluate.evaluate function directly. Keep evaluate.py scoped to development by default. The saved predictions, two classification failures and follow-up tests are described in [the evaluation report](EVALUATION.md). Changes motivated by H01 or H05 turn those cases into regression checks. Keep the original scores separate.
+
+## V2 checkpoint
+
+D41–D43 are recorded in [the engine log](ENGINE.md). V1 is preserved at ad484cd. The public function and report schema are unchanged. The [V2 comparison](EVALUATION.md#v2-regression-review) uses the former holdout for regression only. Static deployments require rebuilding to include the new engine.

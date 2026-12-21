@@ -1,0 +1,252 @@
+{
+  "dataset": "heldout-regression",
+  "labels": [
+    "supported",
+    "unsupported",
+    "contradicted"
+  ],
+  "baseline": {
+    "matrix": [
+      [
+        1,
+        1,
+        0
+      ],
+      [
+        0,
+        2,
+        0
+      ],
+      [
+        0,
+        2,
+        0
+      ]
+    ],
+    "scores": {
+      "False approvals": "0/4 (0.0%)",
+      "Support precision": "1/1 (100.0%)",
+      "Support recall": "1/2 (50.0%)",
+      "Verdict accuracy": "3/6 (50.0%)",
+      "Evidence agreement": "2/6 (33.3%)"
+    }
+  },
+  "engine": {
+    "matrix": [
+      [
+        1,
+        1,
+        0
+      ],
+      [
+        0,
+        2,
+        0
+      ],
+      [
+        0,
+        0,
+        2
+      ]
+    ],
+    "scores": {
+      "False approvals": "0/4 (0.0%)",
+      "Support precision": "1/1 (100.0%)",
+      "Support recall": "1/2 (50.0%)",
+      "Verdict accuracy": "5/6 (83.3%)",
+      "Evidence agreement": "6/6 (100.0%)",
+      "Extraction": "6/6 (100.0%)",
+      "Full replies": "5/6 (83.3%)"
+    }
+  },
+  "claims": [
+    {
+      "id": "H01",
+      "expected": {
+        "claim": "A helmet is included with a bicycle rental.",
+        "verdict": "supported",
+        "evidence": "A bicycle rental includes a helmet."
+      },
+      "engine": {
+        "claim": "A helmet is included with a bicycle rental.",
+        "verdict": "unsupported",
+        "evidence": "A bicycle rental includes a helmet.",
+        "reason": "The wording overlaps, but the checker could not verify the full claim."
+      },
+      "baseline": {
+        "verdict": "unsupported",
+        "evidence": null
+      }
+    },
+    {
+      "id": "H02",
+      "expected": {
+        "claim": "The museum opens at noon.",
+        "verdict": "supported",
+        "evidence": "The museum opens at noon."
+      },
+      "engine": {
+        "claim": "The museum opens at noon.",
+        "verdict": "supported",
+        "evidence": "The museum opens at noon.",
+        "reason": "The full claim matches the policy wording."
+      },
+      "baseline": {
+        "verdict": "supported",
+        "evidence": "The museum opens at noon."
+      }
+    },
+    {
+      "id": "H03",
+      "expected": {
+        "claim": "Members receive a discount every day.",
+        "verdict": "unsupported",
+        "evidence": "Members receive a discount on weekdays."
+      },
+      "engine": {
+        "claim": "Members receive a discount every day.",
+        "verdict": "unsupported",
+        "evidence": "Members receive a discount on weekdays.",
+        "reason": "The policy covers weekdays. It does not establish weekend coverage."
+      },
+      "baseline": {
+        "verdict": "unsupported",
+        "evidence": null
+      }
+    },
+    {
+      "id": "H04",
+      "expected": {
+        "claim": "Parking is free.",
+        "verdict": "unsupported",
+        "evidence": null
+      },
+      "engine": {
+        "claim": "Parking is free.",
+        "verdict": "unsupported",
+        "evidence": null,
+        "reason": "No sufficiently close policy wording was found."
+      },
+      "baseline": {
+        "verdict": "unsupported",
+        "evidence": null
+      }
+    },
+    {
+      "id": "H05",
+      "expected": {
+        "claim": "Locker hire costs 3 euros.",
+        "verdict": "contradicted",
+        "evidence": "Locker hire costs 8 euros."
+      },
+      "engine": {
+        "claim": "Locker hire costs 3 euros.",
+        "verdict": "contradicted",
+        "evidence": "Locker hire costs 8 euros.",
+        "reason": "The claim gives 3 euros and the policy gives 8 euros for the same property."
+      },
+      "baseline": {
+        "verdict": "unsupported",
+        "evidence": null
+      }
+    },
+    {
+      "id": "H06",
+      "expected": {
+        "claim": "Pets are permitted in the gallery.",
+        "verdict": "contradicted",
+        "evidence": "Pets are not permitted in the gallery."
+      },
+      "engine": {
+        "claim": "Pets are permitted in the gallery.",
+        "verdict": "contradicted",
+        "evidence": "Pets are not permitted in the gallery.",
+        "reason": "The policy says “pets are not permitted in the gallery”, reversing the claim’s meaning."
+      },
+      "baseline": {
+        "verdict": "unsupported",
+        "evidence": null
+      }
+    }
+  ],
+  "replies": [
+    {
+      "id": "H01",
+      "extracted": true,
+      "passed": false,
+      "results": [
+        {
+          "claim": "A helmet is included with a bicycle rental.",
+          "verdict": "unsupported",
+          "evidence": "A bicycle rental includes a helmet.",
+          "reason": "The wording overlaps, but the checker could not verify the full claim."
+        }
+      ]
+    },
+    {
+      "id": "H02",
+      "extracted": true,
+      "passed": true,
+      "results": [
+        {
+          "claim": "The museum opens at noon.",
+          "verdict": "supported",
+          "evidence": "The museum opens at noon.",
+          "reason": "The full claim matches the policy wording."
+        }
+      ]
+    },
+    {
+      "id": "H03",
+      "extracted": true,
+      "passed": true,
+      "results": [
+        {
+          "claim": "Members receive a discount every day.",
+          "verdict": "unsupported",
+          "evidence": "Members receive a discount on weekdays.",
+          "reason": "The policy covers weekdays. It does not establish weekend coverage."
+        }
+      ]
+    },
+    {
+      "id": "H04",
+      "extracted": true,
+      "passed": true,
+      "results": [
+        {
+          "claim": "Parking is free.",
+          "verdict": "unsupported",
+          "evidence": null,
+          "reason": "No sufficiently close policy wording was found."
+        }
+      ]
+    },
+    {
+      "id": "H05",
+      "extracted": true,
+      "passed": true,
+      "results": [
+        {
+          "claim": "Locker hire costs 3 euros.",
+          "verdict": "contradicted",
+          "evidence": "Locker hire costs 8 euros.",
+          "reason": "The claim gives 3 euros and the policy gives 8 euros for the same property."
+        }
+      ]
+    },
+    {
+      "id": "H06",
+      "extracted": true,
+      "passed": true,
+      "results": [
+        {
+          "claim": "Pets are permitted in the gallery.",
+          "verdict": "contradicted",
+          "evidence": "Pets are not permitted in the gallery.",
+          "reason": "The policy says “pets are not permitted in the gallery”, reversing the claim’s meaning."
+        }
+      ]
+    }
+  ]
+}

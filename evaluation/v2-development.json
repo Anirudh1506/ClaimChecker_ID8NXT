@@ -1,0 +1,379 @@
+{
+  "dataset": "development",
+  "labels": [
+    "supported",
+    "unsupported",
+    "contradicted"
+  ],
+  "baseline": {
+    "matrix": [
+      [
+        5,
+        0,
+        0
+      ],
+      [
+        0,
+        4,
+        0
+      ],
+      [
+        0,
+        2,
+        0
+      ]
+    ],
+    "scores": {
+      "False approvals": "0/6 (0.0%)",
+      "Support precision": "5/5 (100.0%)",
+      "Support recall": "5/5 (100.0%)",
+      "Verdict accuracy": "9/11 (81.8%)",
+      "Evidence agreement": "8/11 (72.7%)"
+    }
+  },
+  "engine": {
+    "matrix": [
+      [
+        5,
+        0,
+        0
+      ],
+      [
+        0,
+        4,
+        0
+      ],
+      [
+        0,
+        0,
+        2
+      ]
+    ],
+    "scores": {
+      "False approvals": "0/6 (0.0%)",
+      "Support precision": "5/5 (100.0%)",
+      "Support recall": "5/5 (100.0%)",
+      "Verdict accuracy": "11/11 (100.0%)",
+      "Evidence agreement": "11/11 (100.0%)",
+      "Extraction": "7/7 (100.0%)",
+      "Full replies": "7/7 (100.0%)"
+    }
+  },
+  "claims": [
+    {
+      "id": "supported",
+      "expected": {
+        "claim": "The return window is 30 days.",
+        "verdict": "supported",
+        "evidence": "The return window is 30 days."
+      },
+      "engine": {
+        "claim": "The return window is 30 days.",
+        "verdict": "supported",
+        "evidence": "The return window is 30 days.",
+        "reason": "The full claim matches the policy wording."
+      },
+      "baseline": {
+        "verdict": "supported",
+        "evidence": "The return window is 30 days."
+      }
+    },
+    {
+      "id": "supported",
+      "expected": {
+        "claim": "Refund processing takes 5 business days.",
+        "verdict": "supported",
+        "evidence": "Refund processing takes 5 business days."
+      },
+      "engine": {
+        "claim": "Refund processing takes 5 business days.",
+        "verdict": "supported",
+        "evidence": "Refund processing takes 5 business days.",
+        "reason": "The full claim matches the policy wording."
+      },
+      "baseline": {
+        "verdict": "supported",
+        "evidence": "Refund processing takes 5 business days."
+      }
+    },
+    {
+      "id": "unsupported",
+      "expected": {
+        "claim": "Return shipping is free.",
+        "verdict": "unsupported",
+        "evidence": null
+      },
+      "engine": {
+        "claim": "Return shipping is free.",
+        "verdict": "unsupported",
+        "evidence": null,
+        "reason": "No sufficiently close policy wording was found."
+      },
+      "baseline": {
+        "verdict": "unsupported",
+        "evidence": null
+      }
+    },
+    {
+      "id": "mixed",
+      "expected": {
+        "claim": "The return window is 30 days.",
+        "verdict": "supported",
+        "evidence": "The return window is 30 days."
+      },
+      "engine": {
+        "claim": "The return window is 30 days.",
+        "verdict": "supported",
+        "evidence": "The return window is 30 days.",
+        "reason": "The full claim matches the policy wording."
+      },
+      "baseline": {
+        "verdict": "supported",
+        "evidence": "The return window is 30 days."
+      }
+    },
+    {
+      "id": "mixed",
+      "expected": {
+        "claim": "Refund processing takes 2 business days.",
+        "verdict": "contradicted",
+        "evidence": "Refund processing takes 5 business days."
+      },
+      "engine": {
+        "claim": "Refund processing takes 2 business days.",
+        "verdict": "contradicted",
+        "evidence": "Refund processing takes 5 business days.",
+        "reason": "The claim gives 2 business days and the policy gives 5 business days for the same property."
+      },
+      "baseline": {
+        "verdict": "unsupported",
+        "evidence": null
+      }
+    },
+    {
+      "id": "mixed",
+      "expected": {
+        "claim": "Return shipping is free.",
+        "verdict": "unsupported",
+        "evidence": null
+      },
+      "engine": {
+        "claim": "Return shipping is free.",
+        "verdict": "unsupported",
+        "evidence": null,
+        "reason": "No sufficiently close policy wording was found."
+      },
+      "baseline": {
+        "verdict": "unsupported",
+        "evidence": null
+      }
+    },
+    {
+      "id": "negation",
+      "expected": {
+        "claim": "Gift cards are refundable.",
+        "verdict": "contradicted",
+        "evidence": "Gift cards are not refundable."
+      },
+      "engine": {
+        "claim": "Gift cards are refundable.",
+        "verdict": "contradicted",
+        "evidence": "Gift cards are not refundable.",
+        "reason": "The policy says “gift cards are not refundable”, reversing the claim’s meaning."
+      },
+      "baseline": {
+        "verdict": "unsupported",
+        "evidence": null
+      }
+    },
+    {
+      "id": "off-topic",
+      "expected": {
+        "claim": "The store opens at noon.",
+        "verdict": "unsupported",
+        "evidence": null
+      },
+      "engine": {
+        "claim": "The store opens at noon.",
+        "verdict": "unsupported",
+        "evidence": null,
+        "reason": "No sufficiently close policy wording was found."
+      },
+      "baseline": {
+        "verdict": "unsupported",
+        "evidence": null
+      }
+    },
+    {
+      "id": "missing-condition",
+      "expected": {
+        "claim": "All items are eligible for a refund.",
+        "verdict": "unsupported",
+        "evidence": "Unused items are eligible for a refund."
+      },
+      "engine": {
+        "claim": "All items are eligible for a refund.",
+        "verdict": "unsupported",
+        "evidence": "Unused items are eligible for a refund.",
+        "reason": "The policy states “unused items are eligible for a refund”. It does not establish the claim for all cases."
+      },
+      "baseline": {
+        "verdict": "unsupported",
+        "evidence": null
+      }
+    },
+    {
+      "id": "compound",
+      "expected": {
+        "claim": "The return window is 30 days",
+        "verdict": "supported",
+        "evidence": "The return window is 30 days."
+      },
+      "engine": {
+        "claim": "The return window is 30 days",
+        "verdict": "supported",
+        "evidence": "The return window is 30 days.",
+        "reason": "The full claim matches the policy wording."
+      },
+      "baseline": {
+        "verdict": "supported",
+        "evidence": "The return window is 30 days."
+      }
+    },
+    {
+      "id": "compound",
+      "expected": {
+        "claim": "refund processing takes 5 business days.",
+        "verdict": "supported",
+        "evidence": "Refund processing takes 5 business days."
+      },
+      "engine": {
+        "claim": "refund processing takes 5 business days.",
+        "verdict": "supported",
+        "evidence": "Refund processing takes 5 business days.",
+        "reason": "The full claim matches the policy wording."
+      },
+      "baseline": {
+        "verdict": "supported",
+        "evidence": "Refund processing takes 5 business days."
+      }
+    }
+  ],
+  "replies": [
+    {
+      "id": "supported",
+      "extracted": true,
+      "passed": true,
+      "results": [
+        {
+          "claim": "The return window is 30 days.",
+          "verdict": "supported",
+          "evidence": "The return window is 30 days.",
+          "reason": "The full claim matches the policy wording."
+        },
+        {
+          "claim": "Refund processing takes 5 business days.",
+          "verdict": "supported",
+          "evidence": "Refund processing takes 5 business days.",
+          "reason": "The full claim matches the policy wording."
+        }
+      ]
+    },
+    {
+      "id": "unsupported",
+      "extracted": true,
+      "passed": true,
+      "results": [
+        {
+          "claim": "Return shipping is free.",
+          "verdict": "unsupported",
+          "evidence": null,
+          "reason": "No sufficiently close policy wording was found."
+        }
+      ]
+    },
+    {
+      "id": "mixed",
+      "extracted": true,
+      "passed": true,
+      "results": [
+        {
+          "claim": "The return window is 30 days.",
+          "verdict": "supported",
+          "evidence": "The return window is 30 days.",
+          "reason": "The full claim matches the policy wording."
+        },
+        {
+          "claim": "Refund processing takes 2 business days.",
+          "verdict": "contradicted",
+          "evidence": "Refund processing takes 5 business days.",
+          "reason": "The claim gives 2 business days and the policy gives 5 business days for the same property."
+        },
+        {
+          "claim": "Return shipping is free.",
+          "verdict": "unsupported",
+          "evidence": null,
+          "reason": "No sufficiently close policy wording was found."
+        }
+      ]
+    },
+    {
+      "id": "negation",
+      "extracted": true,
+      "passed": true,
+      "results": [
+        {
+          "claim": "Gift cards are refundable.",
+          "verdict": "contradicted",
+          "evidence": "Gift cards are not refundable.",
+          "reason": "The policy says “gift cards are not refundable”, reversing the claim’s meaning."
+        }
+      ]
+    },
+    {
+      "id": "off-topic",
+      "extracted": true,
+      "passed": true,
+      "results": [
+        {
+          "claim": "The store opens at noon.",
+          "verdict": "unsupported",
+          "evidence": null,
+          "reason": "No sufficiently close policy wording was found."
+        }
+      ]
+    },
+    {
+      "id": "missing-condition",
+      "extracted": true,
+      "passed": true,
+      "results": [
+        {
+          "claim": "All items are eligible for a refund.",
+          "verdict": "unsupported",
+          "evidence": "Unused items are eligible for a refund.",
+          "reason": "The policy states “unused items are eligible for a refund”. It does not establish the claim for all cases."
+        }
+      ]
+    },
+    {
+      "id": "compound",
+      "extracted": true,
+      "passed": true,
+      "results": [
+        {
+          "claim": "The return window is 30 days",
+          "verdict": "supported",
+          "evidence": "The return window is 30 days.",
+          "reason": "The full claim matches the policy wording."
+        },
+        {
+          "claim": "refund processing takes 5 business days.",
+          "verdict": "supported",
+          "evidence": "Refund processing takes 5 business days.",
+          "reason": "The full claim matches the policy wording."
+        }
+      ]
+    }
+  ]
+}

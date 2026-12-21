@@ -21,7 +21,7 @@ def check_answer(reference: str, answer: str) -> list[dict]:
 
 
 # Split only when both sides look like independent statements.
-PREDICATE = re.compile(r"\S+\s+(?:is|are|can|must|will|takes?|costs?|has|have|offers?|allows?|requires?)\b", re.I)
+PREDICATE = re.compile(r"\S+\s+(?:is|are|can|must|will|takes?|costs?|contains?|includes?|weighs?|holds?|has|have|offers?|allows?|requires?)\b", re.I)
 SCOPE = re.compile(r"\b(if|unless|when|provided|except|only|either|neither)\b", re.I)
 
 
@@ -45,25 +45,57 @@ def topics(text):
     return set(re.findall(r"[^\W\d_]+", text)) - GENERIC
 
 
-DURATION = re.compile(
-    r"(.+ (?:takes?|lasts?|is|are)) (\d+(?:\.\d+)?) ((?:business )?(?:days?|hours?|weeks?))"
+# One fixed amount with the same surrounding property can be compared directly.
+AMOUNT = re.compile(
+    r"(?P<property>.+? (?:takes?|lasts?|is|are|costs?|includes?|contains?|weighs?|holds?)) "
+    r"(?:exactly )?(?P<amount>(?P<symbol>[€$£₹])?\s*(?P<number>\d+(?:\.\d+)?)"
+    r"(?: (?P<unit>(?:business )?[a-z]+))?)"
 )
+QUALIFIER = re.compile(
+    r"\b(?:usually|typically|normally|may|might|can|sometimes|often|not|average|"
+    r"estimated|approximately|about|between|from|within|up to|at least|at most|"
+    r"minimum|maximum|under|over|less than|more than|starting|around|roughly)\b"
+)
+CURRENCIES = {'€': 'eur', 'euro': 'eur', 'euros': 'eur', 'eur': 'eur',
+              '£': 'gbp', 'gbp': 'gbp', '₹': 'inr', 'inr': 'inr', '$': '$'}
 NEGATION = re.compile(r"(.+ (?:is|are|can|will|must)) not (.+)")
 
 
+def fixed_amount(text):
+    if SCOPE.search(text) or QUALIFIER.search(text):
+        return None
+    match = AMOUNT.fullmatch(text)
+    if not match or bool(match['symbol']) == bool(match['unit']):
+        return None
+    unit = match['symbol'] or match['unit']
+    # Avoid treating unrelated words as plurals, especially short unit codes.
+    unit = CURRENCIES.get(unit, unit)
+    unit = re.sub(r'\b(day|week|hour|minute|month|year|bottle|token|item|ticket|'
+                  r'pen|piece|unit|seat|bag|dollar|rupee|kilogram|gram|liter)s$', r'\1', unit)
+    return (match['property'], unit), Decimal(match['number']), match['amount']
+
+
 def opposite(left, right):
-    """Return an explanation only for directly comparable assertions."""
     if SCOPE.search(left) or SCOPE.search(right):
         return None
     for negative, positive in ((left, right), (right, left)):
         match = NEGATION.fullmatch(negative)
         if match and " ".join(match.groups()) == positive:
-            return "The policy states the opposite of this claim."
-    a, b = DURATION.fullmatch(left), DURATION.fullmatch(right)
-    if a and b and a[1] == b[1] and a[3] == b[3]:
-        if Decimal(a[2]) != Decimal(b[2]):
-            return f"The claim says {a[2]} {a[3]}. The policy says {b[2]} {b[3]}."
+            return f'The policy says “{right}”, reversing the claim’s meaning.'
     return None
+
+
+def explain_gap(target, text):
+    left, right = fixed_amount(target), fixed_amount(text)
+    if left and right and left[0][0] == right[0][0] and left[0][1] != right[0][1]:
+        return f'The policy gives {right[2]}. The checker cannot equate its unit with {left[2]}.'
+    if QUALIFIER.search(text) or QUALIFIER.search(target):
+        return f'The policy states “{text}”. Its limits do not establish “{target}”.'
+    if 'weekdays' in text.split() and 'every day' in target:
+        return 'The policy covers weekdays. It does not establish weekend coverage.'
+    if target.startswith('all ') and not text.startswith('all '):
+        return f'The policy states “{text}”. It does not establish the claim for all cases.'
+    return 'The wording overlaps, but the checker could not verify the full claim.'
 
 
 def assess_claim(claim, policy):
@@ -72,35 +104,50 @@ def assess_claim(claim, policy):
 
     target = normalize(claim)
     keywords = topics(target)
+    amount = fixed_amount(target)
     candidates = []
     for excerpt in policy:
         text = normalize(excerpt)
         overlap = len(keywords & topics(text))
         # A single shared word in two multi-topic statements is weak evidence.
-        if text == target or overlap >= 2 or (overlap and len(keywords) == 1):
-            candidates.append((overlap, excerpt, text))
+        other = fixed_amount(text) if amount else None
+        comparable = bool(other and amount[0] == other[0])
+        if comparable or text == target or overlap >= 2 or (overlap and len(keywords) == 1):
+            candidates.append((overlap, excerpt, text, other if comparable else None))
     if not candidates:
         return result("unsupported", None, "No sufficiently close policy wording was found.")
 
     candidates.sort(key=lambda item: item[0], reverse=True)
     matches, conflicts = [], []
-    for _, excerpt, text in candidates:
+    for _, excerpt, text, other in candidates:
         if text == target:
-            matches.append(excerpt)
+            matches.append((excerpt, "The full claim matches the policy wording."))
+        elif other:
+            reason = f"The claim gives {amount[2]} and the policy gives {other[2]} for the same property."
+            if amount[1] == other[1]:
+                matches.append((excerpt, reason))
+            else:
+                conflicts.append((excerpt, reason))
         else:
             reason = opposite(target, text)
             if reason:
                 conflicts.append((excerpt, reason))
 
-    if len({normalize(item[0]) for item in conflicts}) > 1:
+    # Equivalent price spellings are one policy fact, even in separate excerpts.
+    opposing_facts = set()
+    for excerpt, _ in conflicts:
+        text = normalize(excerpt)
+        fact = fixed_amount(text)
+        opposing_facts.add(fact[:2] if fact else text)
+    if len(opposing_facts) > 1:
         return result("unsupported", conflicts[0][0],
                       "Several different policy statements oppose this claim. Check their consistency.")
     if matches and conflicts:
-        return result("unsupported", matches[0],
+        return result("unsupported", matches[0][0],
                       f'The policy also states “{conflicts[0][0]}”. The statements conflict.')
     if matches:
-        return result("supported", matches[0], "The full claim matches the policy wording.")
+        return result("supported", *matches[0])
     if conflicts:
         return result("contradicted", *conflicts[0])
     return result("unsupported", candidates[0][1],
-                  "The wording overlaps, but the full claim could not be verified.")
+                  explain_gap(target, candidates[0][2]))

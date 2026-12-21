@@ -65,3 +65,17 @@ Run from the repository root with `python3 -B -m unittest discover -s tests -p t
 | Final development run | Eight engine test methods passed. | D24. Keep three new regression methods outside the frozen score denominators. They cover conflicting durations, unrelated evidence, joined conditions and units. |
 
 D12–D16 are implemented as narrow heuristics. D17 still needs the formal baseline comparison. No synonym inference, unit conversion or general logical entailment is implemented. Scope markers block some valid comparisons. Evidence ranking can miss paraphrases and the engine cannot reliably resolve conflicting meanings expressed in different words.
+
+## V2 | Fixed numerical facts
+
+D41. A single fixed amount is represented as a property phrase, unit key, Decimal value and original normalized amount for the explanation. Match the complete phrase including the subject and verb. For example, “locker hire costs” and “a towel costs” are separate properties even when amounts match. An exact property and unit match also qualifies a candidate when generic keyword overlap is low.
+
+D42. Compare like units only. Recognize selected singular/plural forms and currency aliases such as € and euros. Keep $ distinct from USD because the symbol alone is ambiguous. No conversions, exchange rates or multi-price range inference. Common qualifiers such as “usually” or “within” block fixed-value comparisons. Exact normalized wording can still support a qualified statement. Count statements such as “a pack includes 4 tokens” are treated as fixed totals, which can be too strong for non-exhaustive lists.
+
+D43. When the subject, property and unit agree, equal values support the claim and unequal values contradict it. Group opposing values by normalized property, unit and value before deciding whether the policy itself is inconsistent. Verbatim evidence remains separate from the normalized explanation. Explain changed units, weekday scope, universal claims and direct negation where recognized.
+
+### Failure log
+
+- Before implementation, five new test methods exposed 12 V1 failures including unsupported price changes, singular/plural mismatches and an incorrect contradiction for “usually takes”. This count includes subtests and explanation assertions.
+- The first V2 pass passed 30 tests, but an additional probe found that €8 and 8 euros produced a false policy conflict against €5. D43 fixes this. See test_equivalent_evidence_is_not_a_conflict. Added a separate test for incomparable currencies and membership conditions.
+- Final suite passed 32 methods. H01 still fails because word order and grammatical voice change. The parser requires a narrow verb pattern and one trailing unit or leading currency symbol. Unrecognized qualifiers and ambiguous units can still mislead it. This is not general semantic inference.
