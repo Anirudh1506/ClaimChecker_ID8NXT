@@ -109,7 +109,9 @@ for(const b of document.querySelectorAll('.upload'))b.onclick=()=>{
 }
 $('examples').onchange=()=>{if($('examples').value!=='')load(cases[$('examples').value])}
 fetch('/examples').then(r=>r.json()).then(data=>{
- cases=data;cases.push({id:'batch',batch:true,reference:'Returns are free.',answer:'@@ A\nReturns are free.\n@@ B\nReturns are not free.'})
+ cases=data
+ cases.push({id:'price-comparison',reference:'A day pass costs €5. A guided tour costs €12.',answer:'A guided tour costs €5.'})
+ cases.push({id:'batch',batch:true,reference:'Returns are free.',answer:'@@ A\nReturns are free.\n@@ B\nReturns are not free.'})
  cases.forEach((c,i)=>$('examples').add(new Option(c.id.replaceAll('-',' '),i)))
  if(!revision){load(cases.find(c=>c.id==='mixed'));run()}
 }).catch(()=>{$('error').textContent='Examples unavailable. Paste your own text.'})
