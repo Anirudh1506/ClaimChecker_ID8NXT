@@ -1,63 +1,56 @@
-# ClaimCheck evaluation report
+# ClaimCheck evaluation | Development set
 
-**Development checkpoint.** Baseline and challenge results remain pending.
+**ClaimCheck identified both contradictions that exact matching missed.** Both methods approved the same five claims and rejected the same six. The improvement was in explaining why a claim failed and citing the relevant policy.
 
-## Question
+## Results
 
-How often does the checker approve a claim the policy does not justify, and how much genuine support does it recognize?
+| Metric | Exact match | ClaimCheck |
+|---|---:|---:|
+| False approvals | 0/6 (0.0%) | 0/6 (0.0%) |
+| Support precision | 5/5 (100.0%) | 5/5 (100.0%) |
+| Support recall | 5/5 (100.0%) | 5/5 (100.0%) |
+| Verdict accuracy | 9/11 (81.8%) | 11/11 (100.0%) |
+| Evidence agreement | 8/11 (72.7%) | 11/11 (100.0%) |
+| Extraction | N/A | 7/7 (100.0%) |
+| Full replies | N/A | 7/7 (100.0%) |
 
-## Data and method
+### Confusion matrices
 
-The [development examples](examples.json) contain 7 replies and 11 claim occurrences. Five are supported, four unsupported and two contradicted. Some claims recur. Always predicting supported would score 5/11 on these labels while approving all 6 unjustified claims.
+Rows give expected labels. Columns give predicted counts.
 
-The [frozen protocol](evaluation/PROTOCOL.md) defines v1. Six additional single-claim replies are reserved for the first challenge run, balanced across the three labels. The same assistant designed the rules and authored these cases, so this is a small exploratory evaluation without independent blinding.
+| Method | Expected | Supported | Unsupported | Contradicted |
+|---|---|---:|---:|---:|
+| Exact match | Supported | 5 | 0 | 0 |
+| Exact match | Unsupported | 0 | 4 | 0 |
+| Exact match | Contradicted | 0 | 2 | 0 |
+| ClaimCheck | Supported | 5 | 0 | 0 |
+| ClaimCheck | Unsupported | 0 | 4 | 0 |
+| ClaimCheck | Contradicted | 0 | 0 | 2 |
 
-Record the Git revision, Python version, commands and fixture versions. Compare with a baseline that marks a claim supported only on normalized full-sentence equality and otherwise returns unsupported. Use identical pre-segmented claims for both classifiers. Then run the full engine on raw replies.
+## Where the methods differed
 
-## Results to fill after execution
+| Claim | Exact match | ClaimCheck |
+|---|---|---|
+| Refund processing takes 2 business days. | Unsupported, no evidence | Contradicted by the fixed 5-business-day duration. |
+| Gift cards are refundable. | Unsupported, no evidence | Contradicted by explicit negation. |
+| All items are eligible for a refund. | Unsupported, no evidence | Unsupported, citing eligibility for unused items. The policy leaves other items unspecified. |
 
-Report counts alongside percentages. Repeat this table separately for each dataset. Use N/A for zero denominators.
+Manual review of the engine reasons found no factual errors in these examples. The missing-condition explanation is generic. It could identify “unused” as the condition that “all items” omits.
 
-| Metric | Definition | Baseline | Engine |
-|---|---|---|---|
-| False approvals | Unsupported or contradicted claims called supported / all actually unsupported or contradicted claims | Pending | Pending |
-| Support precision | Correct approvals / all approvals | Pending | Pending |
-| Support recall | Correct approvals / all actually supported claims | Pending | Pending |
-| Verdict accuracy | Correct labels / all pre-segmented claims | Pending | Pending |
-| Evidence agreement | Correct excerpt or expected null / all pre-segmented claims | Pending | Pending |
-| Extraction exact match | Replies with every ordered claim span correct / all replies | N/A | Pending |
-| Full reply pass | Replies with all ordered spans, verdicts and evidence correct and reasons present / all replies | N/A | Pending |
+## How to reproduce
 
-For extraction, trim surrounding whitespace only. Extra, missing or merged claims fail the reply. For evidence, accept only pre-labelled excerpts or null as specified. Read the reasons manually for factual errors. Record any misleading explanation even if the automated test passes.
+Run from the repository root with Python 3.9.6. The engine corresponds to commit ec8915a. The evaluator was added in the working tree after that revision.
 
-### Verdict confusion matrix
+```sh
+python3 evaluate.py
+python3 evaluate.py --json > development.json
+python3 -B -m unittest discover -s tests -p test_evaluate.py
+```
 
-Fill with counts for pre-segmented claims. Rows are expected labels and columns are engine predictions.
+The [frozen protocol](evaluation/PROTOCOL.md) defines the denominators. Both classifiers receive the same 11 isolated claim occurrences from [seven development replies](examples.json). The control returns supported on normalized sentence equality and otherwise unsupported. It cannot predict contradiction. Evidence agreement includes correctly returning no excerpt. A second pass gives the engine the original replies, requiring ordered spans, labels, evidence and nonblank reasons. See the [development predictions](evaluation/development.json).
 
-| Expected | Supported | Unsupported | Contradicted |
-|---|---:|---:|---:|
-| Supported | — | — | — |
-| Unsupported | — | — | — |
-| Contradicted | — | — | — |
+## Limits and next improvement
 
-## Interpretation and follow-up
+These cases guided development. Some claims repeat, and all supported occurrences match normalized policy wording. An 18.2 percentage point accuracy difference here represents just two claims. This comparison cannot show how reliably either method handles paraphrases or unfamiliar policies. The held-out evaluation remains deferred.
 
-Development target — zero false approvals out of six, all five supported occurrences recognized and seven complete replies passing. These are acceptance targets. The challenge set is descriptive. Neither sample establishes production reliability.
-
-For each failure, record the original text, expected and observed verdicts, evidence, first failing stage and proposed fix. Preserve the first run when reporting a rerun. Explain one real error in detail and choose the next improvement based on the observed failures.
-
-## Development checkpoint | checker.py v1
-
-Eight engine test methods passed. The isolated-claim assertions verified every expected verdict and excerpt. The full-reply assertions also checked ordered spans and nonblank reasons. Regression tests are excluded from the score denominators.
-
-| Measure | Development result |
-|---|---|
-| False approvals | 0/6 (0.0%) |
-| Support precision | 5/5 (100.0%) |
-| Support recall | 5/5 (100.0%) |
-| Verdict accuracy | 11/11 (100.0%) |
-| Evidence agreement | 11/11 (100.0%) |
-| Extraction exact match | 7/7 (100.0%) |
-| Full reply pass | 7/7 (100.0%) |
-
-All five supported occurrences match policy wording after normalization. This set cannot establish paraphrase recall. The evidence filter was adjusted using these cases. See [implementation log](ENGINE.md) for failures and fixes. The comparison table and challenge evaluation remain open.
+See the [engine log](ENGINE.md) for development failures and fixes. The next improvement to investigate is a specific explanation for missing conditions, verified against separate examples before adoption.
