@@ -201,3 +201,15 @@ Run `python3 cli.py --batch --reference samples/policies.txt --answer samples/re
 - D33. Keep batch orchestration in cli.py. Each pair gets its own check_answer call. The engine and scoring protocol stay unchanged.
 
 Before implementation test_batch_id_isolation failed with exit 2 because --batch was unknown. After implementation all 16 engine and CLI tests passed, including reversed record order, shared policy and malformed input. The samples deliberately reverse order. The same claim should be contradicted for order-2 and supported for order-1.
+
+## Local web interface
+
+Run `python3 web.py` in the repository root and open http://127.0.0.1:8765. Stop with Ctrl+C. The mixed example runs on load. Paste text or select UTF-8 files, choose Batch mode for @@ headers, then check claims and download JSON.
+
+- D34. Use a standard-library WSGI server and a single HTML page to preserve zero-install startup. Streamlit was unavailable. The server binds to loopback for local review. Public hosting needs a production WSGI server and separate deployment.
+- D35. Both interfaces call cli.text_reports so record validation, IDs and verdicts stay consistent. The examples endpoint omits labels. See tests/test_web.py.
+- D36. Read files in the browser, send text to the local server and keep results in memory. Limit the combined JSON request to 24,000 bytes for small demos. Edits invalidate results and stale responses. The first sandbox launch blocked the local port, so testing required local server permission.
+
+## First visit
+
+D37. A three-step native dialog introduces inputs, verdicts and batch mode. Store only the value `seen` under `claimcheck.tour.v1` in localStorage when the tour first opens. This keeps reloads, Skip and Escape from reopening it. Quick tour replays without changing inputs. The flag is per browser origin. Clearing site data or blocking storage can make the tour appear again.

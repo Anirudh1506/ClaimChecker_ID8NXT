@@ -72,14 +72,18 @@ def records(text, path):
 
 def file_reports(args):
     policy, reply = read_text(args.reference), read_text(args.answer)
-    policies = records(policy, args.reference)
-    replies = records(reply, args.answer)
-    if not args.batch:
+    return text_reports(policy, reply, args.batch, args.reference, args.answer)
+
+
+def text_reports(policy, reply, batch=False, policy_name="Policy", reply_name="Reply"):
+    policies = records(policy, policy_name)
+    replies = records(reply, reply_name)
+    if not batch:
         if policies or replies:
             raise ValueError("Record headers detected. Use --batch or remove the headers.")
         return [{"id": "input", "results": check_answer(policy, reply)}]
     if not replies:
-        raise ValueError(f"{args.answer}: start each answer with @@ ID on its own line.")
+        raise ValueError(f"{reply_name}: start each answer with @@ ID on its own line.")
     if policies and policies.keys() != replies.keys():
         missing = sorted(replies.keys() - policies.keys())
         extra = sorted(policies.keys() - replies.keys())

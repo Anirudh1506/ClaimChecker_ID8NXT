@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ClaimCheck · Policy review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6f2;color:#172e30;font:15px/1.5 system-ui}main,header{max-width:1060px;margin:auto;padding:0 24px}
+header,.row,.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding-block:20px;border-bottom:1px solid #d4ded8}strong{font-size:21px;letter-spacing:-1px}i{display:inline-block;background:#106555;color:white;border-radius:10px;padding:1px 9px;margin-right:8px;font-style:normal}
+small,p{color:#556969}h1{font-size:clamp(30px,5vw,46px);letter-spacing:-.05em;margin:32px 0 0;line-height:1.2}p{margin:8px 0 24px}
+button,select,.upload,a{cursor:pointer;font:600 14px system-ui;border:1px solid #ced9d3;border-radius:9px;background:white;padding:10px 15px;color:#19584e;text-decoration:none}
+button:hover,select:hover,.upload:hover,a:hover{background:#e2efe8}button:disabled{opacity:.6}#run{background:#086350;color:white;border:0;padding:13px 24px}#run:hover{background:#034738}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:14px 0}section,article{border:1px solid #d7dfda;background:white;border-radius:14px;padding:18px;box-shadow:0 2px 4px #122f2705}
+label{font-weight:650}.upload{font-size:12px;padding:6px 10px}
+textarea{width:100%;border:0;resize:vertical;min-height:146px;font:16px/1.6 system-ui;color:inherit;padding:12px 0 0;margin-top:12px;border-top:1px solid #e1e7e4}
+:focus-visible{outline:2px solid #188971;outline-offset:3px}#error{color:#a33120}h2{letter-spacing:-.04em}article{margin-bottom:12px;overflow-wrap:anywhere}article b{font-size:16px}article p{margin:8px 0 0}span{display:inline-block;font-weight:650;font-size:13px;border-radius:7px;padding:4px 9px;margin-right:10px}.supported{background:#d8f3e4;color:#116342}.unsupported{background:#fff0c9;color:#81500e}.contradicted{background:#ffe3df;color:#a02d25}
+#out{padding-bottom:48px}#hint{margin:12px 0}#summary{margin-bottom:14px}
+@media(max-width:680px){.grid{grid-template-columns:1fr}main,header{padding-inline:15px}textarea{min-height:105px}header small{display:none}}
+dialog{border:0;border-radius:20px;width:min(480px,92vw);padding:26px;color:inherit;box-shadow:0 24px 90px #10292445}
+dialog::backdrop{background:#0b272ab0;backdrop-filter:blur(4px)}
+dialog h2{font-size:27px;line-height:1.2;margin:20px 0 10px}
+dialog p{margin:0 0 20px}#step{color:#116342;font-weight:650}
+#preview{background:#f1f6f2;border-radius:12px;padding:16px;margin-bottom:22px;font-size:14px}
+#preview div+div{margin-top:12px}
+#preview small{display:block;font-weight:600;margin-bottom:3px}
+#next{background:#086350;color:white}#skip{border:0}
+#tour [hidden]{display:none}
+</style>
+<header><strong><i>✓</i>ClaimCheck</strong><small>Rule-based review · No API key required</small><button id="guide">Quick tour</button></header>
+<dialog id="tour" aria-labelledby="titleTour" aria-describedby="descriptionTour">
+<div class="row"><small id="step"></small><button id="skip">Skip tour</button></div>
+<div aria-live="polite">
+<h2 id="titleTour"></h2><p id="descriptionTour"></p>
+<div id="preview"></div>
+</div>
+<div class="row"><button id="back">← Back</button><button id="next" style="margin-left:auto" autofocus>Next →</button></div>
+</dialog>
+<main>
+<h1>Check a reply against policy</h1><p>Review each claim alongside the policy wording and the reason for its verdict.</p>
+<div class="row"><label><input id="batch" type="checkbox"> Batch mode</label>
+<div class="bar"><select aria-label="Load example" id="examples"><option value="">Load example…</option></select><button id="clear">Clear</button></div></div>
+<p id="hint" hidden>Start each reply with <code>@@ ID</code> on a separate line. Use matching policy IDs or one shared policy.</p>
+<div class="grid">
+<section><div class="row"><label for="reference">Reference policy</label><button class="upload" data-for="reference">Upload .txt</button></div><textarea id="reference" placeholder="Paste the policy here…"></textarea></section>
+<section><div class="row"><label for="answer">AI reply</label><button class="upload" data-for="answer">Upload .txt</button></div><textarea id="answer" placeholder="Paste the reply here…"></textarea></section>
+</div>
+<div class="row"><small>Check the evidence before relying on a verdict. Paraphrases can be missed.</small><button id="run">Check claims →</button></div>
+<div id="error" role="alert"></div>
+<div id="out" hidden><div class="row"><h2>Claim review</h2><a id="export" download="claimcheck.json">Download JSON ↓</a></div>
+<div id="summary" aria-live="polite"></div><div id="results"></div></div>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+let revision=0, cases=[]
+function invalidate(){
+ revision++; $('out').hidden=true; $('error').textContent=''; $('examples').value=''
+ if($('export').href) URL.revokeObjectURL($('export').href)
+ $('export').removeAttribute('href')
+}
+function load(c){
+ invalidate(); $('batch').checked=!!c.batch; $('hint').hidden=!c.batch
+ $('reference').value=c.reference; $('answer').value=c.answer
+}
+function add(parent,tag,text,cls=''){
+ const el=document.createElement(tag);el.textContent=text;el.className=cls;parent.append(el);return el
+}
+function render(reports){
+ const counts={supported:0,contradicted:0,unsupported:0}
+ $('results').replaceChildren();$('summary').replaceChildren()
+ for(const report of reports){
+  if($('batch').checked)add($('results'),'h3',report.id)
+  for(const r of report.results){
+   counts[r.verdict]++
+   const box=add($('results'),'article','')
+   add(box,'span',r.verdict,r.verdict);add(box,'b',r.claim)
+   add(box,'p','Evidence · '+(r.evidence??'No matching excerpt'))
+   add(box,'p',r.reason)
+  }
+ }
+ for(const [key,n] of Object.entries(counts))add($('summary'),'span',n+' '+key,key)
+ $('export').href=URL.createObjectURL(new Blob([JSON.stringify(reports,null,2)],{type:'application/json'}))
+ $('out').hidden=false
+}
+async function run(){
+ const token=revision
+ $('run').disabled=true;$('error').textContent=''
+ try{
+  const body=JSON.stringify({reference:$('reference').value,answer:$('answer').value,batch:$('batch').checked})
+  const response=await fetch('/check',{method:'POST',headers:{'Content-Type':'application/json'},body})
+  const data=await response.json()
+  if(token!==revision)return
+  if(!response.ok)throw Error(data.error)
+  render(data)
+ }catch(e){if(token===revision)$('error').textContent=e.message}
+ finally{$('run').disabled=false}
+}
+$('run').onclick=run
+$('batch').onchange=()=>{invalidate();$('hint').hidden=!$('batch').checked}
+$('clear').onclick=()=>load({reference:'',answer:''})
+for(const t of document.querySelectorAll('textarea'))t.oninput=invalidate
+for(const b of document.querySelectorAll('.upload'))b.onclick=()=>{
+ const input=document.createElement('input');input.type='file';input.accept='.txt'
+ input.onchange=async()=>{
+  const file=input.files[0];if(!file)return
+  invalidate()
+  try{
+   if(file.size>24000)throw Error()
+   $(b.dataset.for).value=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer())
+  }catch{$('error').textContent='Choose a UTF-8 text file under 24 KB.'}
+ };input.click()
+}
+$('examples').onchange=()=>{if($('examples').value!=='')load(cases[$('examples').value])}
+fetch('/examples').then(r=>r.json()).then(data=>{
+ cases=data;cases.push({id:'batch',batch:true,reference:'Returns are free.',answer:'@@ A\nReturns are free.\n@@ B\nReturns are not free.'})
+ cases.forEach((c,i)=>$('examples').add(new Option(c.id.replaceAll('-',' '),i)))
+ if(!revision){load(cases.find(c=>c.id==='mixed'));run()}
+}).catch(()=>{$('error').textContent='Examples unavailable. Paste your own text.'})
+// Only the first-visit flag is persisted. Replaying leaves the current review intact.
+const tourKey='claimcheck.tour.v1'
+const steps=[
+ ['Welcome to ClaimCheck', 'Start with the example already on the page, or paste a policy and an AI reply. You can also upload a .txt file for each.',
+  [['Reference policy','Refund processing takes 5 business days.'],['AI reply','Refund processing takes 2 business days.']]],
+ ['Review each claim', 'Select Check claims to compare the reply with the policy. Read the evidence below each verdict before deciding what to change.',
+  [['supported','The policy confirms the claim.'],['contradicted','The reply says 2 days, but the policy says 5.'],['unsupported','The policy doesn’t establish the claim.']]],
+ ['Check more than one reply', 'For several replies, turn on Batch mode and start each with an ID on its own line. Use one shared policy or matching policy IDs. Download JSON saves your results.',
+  [['Example batch','@@ A'],['','Refund processing takes 5 business days.'],['','@@ B'],['','Return shipping is free.']]]
+]
+let page=0
+function showStep(index){
+ page=index
+ const [title,description,examples]=steps[page]
+ $('step').textContent='Step '+(page+1)+' of '+steps.length
+ $('titleTour').textContent=title
+ $('descriptionTour').textContent=description
+ $('preview').replaceChildren()
+ for(const [label,text] of examples){
+  const row=add($('preview'),'div','')
+  if(label)add(row,page===1?'span':'small',label,page===1?label:'')
+  row.append(text)
+ }
+ $('back').hidden=page===0
+ $('next').textContent=page===steps.length-1?'Start checking':'Next →'
+ if(!$('tour').open)$('tour').showModal()
+ $('next').focus()
+}
+$('guide').onclick=()=>showStep(0)
+$('skip').onclick=()=>$('tour').close()
+$('back').onclick=()=>showStep(page-1)
+$('next').onclick=()=>page===steps.length-1?$('tour').close():showStep(page+1)
+let firstVisit=true
+try{firstVisit=localStorage.getItem(tourKey)!=='seen'}catch{}
+if(firstVisit){
+ showStep(0)
+ try{localStorage.setItem(tourKey,'seen')}catch{}
+}
+</script></html>
