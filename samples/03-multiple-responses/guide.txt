@@ -1,0 +1,27 @@
+03  |  Multiple replies
+
+Run from the project root. Use --batch and start each reply with a line
+like @@ customer-001. Use a unique ID without spaces. Keep all sentences
+for that customer under the same header. Blank lines do not start a record.
+
+A. One shared policy
+Leave policy.txt unmarked. Each reply is checked against the same policy.
+
+python3 cli.py --batch --reference samples/03-multiple-responses/policy.txt --answer samples/03-multiple-responses/replies.txt
+
+Expected
+  customer-001  Supported, supported
+  customer-002  Contradicted
+  customer-003  Unsupported
+
+B. A separate policy for each reply
+Open samples/policies.txt and samples/replies.txt. Both files use @@ headers.
+Match IDs exactly, including capitalization. File order can differ.
+
+python3 cli.py --batch --reference samples/policies.txt --answer samples/replies.txt
+
+Expected in reply order
+  order-2  Contradicted
+  order-1  Supported, unsupported
+
+Append --json to either command to get one array of reports.

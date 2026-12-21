@@ -1,0 +1,9 @@
+@@ customer-001
+The return window is 30 days.
+Refund processing takes 5 business days.
+
+@@ customer-002
+Gift cards are refundable.
+
+@@ customer-003
+Return shipping is free.

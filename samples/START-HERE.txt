@@ -1,0 +1,10 @@
+ClaimCheck sample files
+
+Open a guide, then run its commands from the directory containing cli.py.
+
+1. Terminal demo                  samples/01-cli/commands.txt
+2. One policy and one reply       samples/02-text-files/guide.txt
+3. Multiple replies               samples/03-multiple-responses/guide.txt
+
+Copy the policy and reply files to try your own examples. Keep guides separate
+from the inputs. The checker treats every input sentence as content.

@@ -162,3 +162,31 @@ class CliTests(unittest.TestCase):
                 self.assertIn('case 2', result.stderr)
             else:
                 self.assertEqual(json.loads(result.stdout)[0]['results'][0]['verdict'], 'supported')
+
+    def test_batch_id_isolation(self):
+        (self.cwd / 'policy.txt').write_text('@@ A\nReturns are free.\n@@ B\nReturns are not free.')
+        (self.cwd / 'reply.txt').write_text('@@ B\nReturns are free.\n@@ A\nReturns are free.\n\nDelivery is free.')
+        result = self.run_cli(*self.files, '--batch', '--json')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        reports = json.loads(result.stdout)
+        self.assertEqual([r['id'] for r in reports], ['B', 'A'])
+        self.assertEqual([[row['verdict'] for row in r['results']] for r in reports],
+                         [['contradicted'], ['supported', 'unsupported']])
+        self.assert_error(self.files, 1)
+
+    def test_batch_shared_policy(self):
+        (self.cwd / 'policy.txt').write_text('Returns are free.')
+        (self.cwd / 'reply.txt').write_text('@@ A\nReturns are free.\n@@ B\nReturns are not free.')
+        result = self.run_cli(*self.files, '--batch')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        for text in ('ClaimCheck | A', 'ClaimCheck | B', '[SUPPORTED]', '[CONTRADICTED]'):
+            self.assertIn(text, result.stdout)
+
+    def test_batch_errors(self):
+        (self.cwd / 'policy.txt').write_text('@@ A\nPolicy.')
+        for reply in ('Plain.', '@@ B\nReply.', '@@ A\n', '@@ A\nOne\n@@ A\nTwo',
+                      'Extra\n@@ A\nReply.', '@@\nReply.', '@@ A\nOne\n@@ B\nTwo'):
+            with self.subTest(reply=reply):
+                (self.cwd / 'reply.txt').write_text(reply)
+                self.assert_error([*self.files, '--batch'], 1)
+        self.assert_error(['--demo', '--batch'], 2)

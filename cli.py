@@ -2,6 +2,7 @@
 import argparse
 import json
 from pathlib import Path
+import re
 import sys
 
 from checker import check_answer
@@ -14,16 +15,21 @@ def parse_args(argv):
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""Examples
   python3 cli.py --demo
-  python3 cli.py --reference policy.txt --answer reply.txt --json""",
+  python3 cli.py --reference policy.txt --answer reply.txt --json
+  python3 cli.py --batch --reference policies.txt --answer replies.txt
+
+Start each batch reply with @@ ID on its own line. Use matching policy
+headers or one unmarked policy for all replies.""",
     )
     parser.add_argument("--demo", action="store_true", help="check bundled examples")
     parser.add_argument("--reference", type=Path, help="UTF-8 policy file")
     parser.add_argument("--answer", type=Path, help="UTF-8 reply file")
     parser.add_argument("--json", action="store_true", help="print a JSON array of reports")
+    parser.add_argument("--batch", action="store_true", help="pair text records by ID")
     args = parser.parse_args(argv)
     if args.demo:
-        if args.reference or args.answer:
-            parser.error("--demo cannot be combined with input files")
+        if args.reference or args.answer or args.batch:
+            parser.error("--demo cannot be combined with input files or --batch")
     elif not (args.reference and args.answer):
         parser.error("use --demo or provide both --reference and --answer")
     return args
@@ -41,10 +47,52 @@ def read_text(path):
     return text
 
 
+def records(text, path):
+    """Return None for an unmarked document, otherwise ordered ID-to-text pairs."""
+    lines = text.splitlines()
+    headers = [i for i, line in enumerate(lines) if line.lstrip().startswith("@@")]
+    if not headers:
+        return None
+    if any(line.strip() for line in lines[:headers[0]]):
+        raise ValueError(f"{path}: move text before the first header into a record.")
+    entries = {}
+    for start, end in zip(headers, headers[1:] + [len(lines)]):
+        match = re.fullmatch(r"@@[ \t]+([\w.-]+)", lines[start].strip())
+        if not match:
+            raise ValueError(f"{path}:{start+1}: use @@ ID with letters, digits, _, . or -.")
+        key = match[1]
+        if key in entries:
+            raise ValueError(f"{path}: duplicate ID {key}. Use unique IDs.")
+        body = "\n".join(lines[start+1:end]).strip()
+        if not body:
+            raise ValueError(f"{path}: provide text for {key}.")
+        entries[key] = body
+    return entries
+
+
+def file_reports(args):
+    policy, reply = read_text(args.reference), read_text(args.answer)
+    policies = records(policy, args.reference)
+    replies = records(reply, args.answer)
+    if not args.batch:
+        if policies or replies:
+            raise ValueError("Record headers detected. Use --batch or remove the headers.")
+        return [{"id": "input", "results": check_answer(policy, reply)}]
+    if not replies:
+        raise ValueError(f"{args.answer}: start each answer with @@ ID on its own line.")
+    if policies and policies.keys() != replies.keys():
+        missing = sorted(replies.keys() - policies.keys())
+        extra = sorted(policies.keys() - replies.keys())
+        raise ValueError(f"Match record IDs. Missing policies: {missing}. Missing replies: {extra}.")
+    return [
+        {"id": key, "results": check_answer(policies[key] if policies else policy, body)}
+        for key, body in replies.items()
+    ]
+
+
 def build_reports(args):
     if not args.demo:
-        results = check_answer(read_text(args.reference), read_text(args.answer))
-        return [{"id": "input", "results": results}]
+        return file_reports(args)
 
     path = Path(__file__).resolve().with_name("examples.json")
     cases = json.loads(read_text(path))

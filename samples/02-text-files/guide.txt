@@ -1,0 +1,16 @@
+02  |  One policy and one reply
+
+Save the policy in policy.txt and the AI response in reply.txt.
+Use plain UTF-8 text. Each file holds one document. Multiple sentences
+and paragraphs are fine. Leave out titles, IDs and speaker names.
+
+Run from the project root.
+
+python3 cli.py --reference samples/02-text-files/policy.txt --answer samples/02-text-files/reply.txt
+
+Expected results in order
+  1  Supported      The return window matches.
+  2  Contradicted   The policy says 5 business days and the reply says 2.
+  3  Unsupported    The policy gives no return shipping price.
+
+Append --json to get a machine-readable report.

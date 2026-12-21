@@ -1,0 +1,13 @@
+01  |  Try ClaimCheck from the terminal
+
+Run these commands from the project root, where cli.py lives.
+Copy one command at a time. No input files are needed for the demo.
+
+python3 cli.py --help
+python3 cli.py --demo
+python3 cli.py --demo --json
+
+The demo reads the seven bundled examples from examples.json. Look for
+the mixed report to see all three verdicts in one reply.
+
+To check your own text, start with samples/02-text-files/.

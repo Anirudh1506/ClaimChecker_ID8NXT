@@ -191,3 +191,13 @@ D17 is now implemented. See [results](EVALUATION.md) and the [frozen protocol](e
 | D30 · Adopted | Derive rates from the confusion matrix, display undefined rates as N/A and retain predictions in JSON for review. | test_zero_denominator and manual comparison with the JSON output |
 
 The first test run stopped with ModuleNotFoundError before evaluate.py existed. All four evaluator tests passed after implementation. The first development comparison completed without scoring errors. The baseline missed two verdicts and three evidence selections. No challenge cases were loaded by the runner.
+
+## Batch text files
+
+Run `python3 cli.py --batch --reference samples/policies.txt --answer samples/replies.txt`. Append `--json` for an array in answer order. Each report carries the answer ID.
+
+- D31. Reserve lines beginning with `@@` after optional indentation. Start each answer with `@@ order-1` on its own line. IDs are case-sensitive and accept letters, digits, dots, underscores and hyphens. Blank lines and multiple sentences belong to the same record. Guessing boundaries from blank lines could split paragraphs. Ordinary unmarked files still count as one document each in single mode.
+- D32. An unmarked reference is shared across answers. Marked references must match the answer IDs exactly. Pair by ID so reordering cannot leak evidence. Reject duplicate, missing, malformed and empty records before producing output. Single mode rejects marked files to prevent accidental pooling.
+- D33. Keep batch orchestration in cli.py. Each pair gets its own check_answer call. The engine and scoring protocol stay unchanged.
+
+Before implementation test_batch_id_isolation failed with exit 2 because --batch was unknown. After implementation all 16 engine and CLI tests passed, including reversed record order, shared policy and malformed input. The samples deliberately reverse order. The same claim should be contradicted for order-2 and supported for order-1.
